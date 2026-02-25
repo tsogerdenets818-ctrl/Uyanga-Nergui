@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Queen 👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink: #ff4d6d; --violet: #7209b7; --bg: #fff0f3; --soft: #ffb3c1; --orange: #ffb703; }
+        
+        body { 
+            margin: 0; background: var(--bg); color: #590d22;
+            font-family: 'Comfortaa', cursive; text-align: center;
+            overflow-x: hidden; -webkit-user-select: none;
+        }
+
+        /* --- ЭХЛЭЛ ХЭСЭГ (SPLASH SCREEN) --- */
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 10000;
+            transition: 0.8s ease-in-out;
+        }
+        .heart-icon { font-size: 70px; animation: beat 0.8s infinite; }
+        @keyframes beat { 
+            0% {transform: scale(1);} 50% {transform: scale(1.25);} 100% {transform: scale(1);} 
+        }
+        .loading-text { color: var(--pink); margin-top: 20px; font-family: 'Pacifico'; font-size: 20px; }
+
+        /* --- ҮНДСЭН ХЭСЭГ --- */
+        #main-content { display: none; opacity: 0; transition: 1s ease-in; }
+
+        .header { padding: 30px 20px 10px; }
+        h1 { font-family: 'Pacifico', cursive; color: var(--pink); font-size: 28px; margin: 0; }
+        .tagline { font-size: 14px; opacity: 0.7; font-style: italic; margin-top: 5px; }
+
+        .card { 
+            background: white; padding: 20px; border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.1); 
+            margin: 15px 20px; border: 1px solid #ffe5ec;
+        }
+
+        input {
+            padding: 12px; border: 2px solid var(--soft); border-radius: 15px;
+            width: 85%; outline: none; text-align: center; font-family: 'Comfortaa';
+            font-size: 16px; margin-bottom: 15px;
+        }
+
+        button {
+            border: none; color: white; padding: 14px; border-radius: 50px;
+            font-weight: bold; cursor: pointer; width: 100%; font-size: 16px;
+            transition: 0.3s; font-family: 'Comfortaa';
+        }
+        button:active { transform: scale(0.95); }
+
+        .res-text { font-weight: bold; margin-top: 15px; font-size: 18px; color: var(--violet); min-height: 25px; }
+
+        /* 🎈 BALLOON GAME */
+        #game-container {
+            height: 180px; position: relative; background: #fffcfd;
+            border-radius: 20px; overflow: hidden; border: 2px dashed var(--soft);
+            margin-top: 10px;
+        }
+        .balloon {
+            position: absolute; width: 35px; height: 45px; border-radius: 50%;
+            cursor: pointer; animation: floatUp 4s linear infinite;
+        }
+        @keyframes floatUp { from { bottom: -50px; } to { bottom: 200px; } }
+
+        /* MODAL */
+        #secretModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 240, 243, 0.98); z-index: 9999;
+            justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
+        }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); max-width: 90%;
+        }
+
+        .floating-heart { position: fixed; pointer-events: none; z-index: 1000; animation: heartUp 3s linear forwards; }
+        @keyframes heartUp { to { transform: translateY(-100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="heart-icon">💖</div>
+        <div class="loading-text">Loading Love...</div>
+        <p style="color: #888; font-size: 12px; margin-top: 10px;">Дэлхийн хамгийн хөөрхөн охинд зориулав</p>
+    </div>
+
+    <div id="main-content">
+        <div class="header">
+            <h1>Hi, My Sweetheart! ✨</h1>
+            <p class="tagline">Зөвхөн чиний инээмсэглэлд зориулав</p>
+        </div>
+
+        <div class="card">
+            <h3>💘 Хайрын хэмжүүр</h3>
+            <input type="text" id="nameInput" placeholder="Өөрийнхөө нэрийг бичээрэй...">
+            <button onclick="calcLove()" style="background: var(--pink);">ШАЛГАХ</button>
+            <div id="loveRes" class="res-text"></div>
+        </div>
+
+        <div class="card">
+            <h3>🎈 Хайрын бөмбөлөг</h3>
+            <p style="font-size: 11px; opacity: 0.6;">Бөмбөлөг бүрийн дотор хайрын үг бий...</p>
+            <div id="game-container"></div>
+        </div>
+
+        <div class="card">
+            <h3>📱 Хайрын Shake / Товчлуур</h3>
+            <p style="font-size: 12px; opacity: 0.7;">Товчлуур дээр дарж хайр мэдэр!</p>
+            <button onclick="getLoveMsg()" style="background: var(--violet);">ДАРЖ ХАЙР МЭДЭР 💖</button>
+            <div id="msgRes" class="res-text" style="font-style: italic;"></div>
+        </div>
+
+        <div class="card">
+            <h3>🎡 Би өнөөдөр ямар байна?</h3>
+            <button onclick="spin()" style="background: var(--orange);">ХҮРД ЭРГҮҮЛЭХ</button>
+            <div id="spinRes" class="res-text"></div>
+        </div>
+
+        <div class="card">
+            <h3>🤨 Шударга асуулт</h3>
+            <button onclick="truth()" style="background: #38b000;">Би ямар нэг буруу зүйл хийсэн үү?</button>
+            <div id="truthRes" class="res-text"></div>
+        </div>
+
+        <div onclick="openModal()" style="font-size: 12px; opacity: 0.5; padding: 20px 0; cursor: pointer;">
+            Made with ❤️ by Me
+        </div>
+    </div>
+
+    <div id="secretModal">
+        <div class="modal-content">
+            <h2 style="color: var(--pink); font-family: 'Pacifico';">Сэтгэлийн захидал 💌</h2>
+            <p style="line-height: 1.6; font-size: 15px;">
+                Хамгийн хөөрхөн чамдаа... Чи миний амьдралд орж ирсэн тэр өдрөөс хойш бүх зүйл илүү гэрэлтэй, илүү утга учиртай болсон. Чамайг үргэлж хайрлаж, халамжилж, инээмсэглэл бэлэглэх болно. Хайртай шүү! ❤️
+            </p>
+            <button onclick="closeModal()" style="background: #666; width: auto; padding: 10px 30px;">Хаах</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ЭХЛЭЛ ХЭСГИЙН ЛОГИК ---
+        window.onload = () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash');
+                const main = document.getElementById('main-content');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    main.style.display = 'block';
+                    setTimeout(() => main.style.opacity = '1', 50);
+                }, 800);
+            }, 2500); // 2.5 секунд ачаална
+        };
+
+        // --- БӨМБӨЛӨГ ТОГЛООМ ---
+        const container = document.getElementById('game-container');
+        const words = ["Хайртай ❤️", "Үзэсгэлэнтэй 😍", "Миний гүнж 👑", "Ганцхан чи ✨", "Үүрд хамт ♾️"];
+
+        function createBalloon() {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.style.left = Math.random() * (container.offsetWidth - 40) + 'px';
+            b.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 80%)`;
+            b.onclick = () => {
+                const m = document.createElement('div');
+                m.style.position = 'absolute'; m.style.left = b.style.left; m.style.top = b.offsetTop + 'px';
+                m.style.fontWeight = 'bold'; m.style.color = 'var(--pink)';
+                m.innerText = words[Math.floor(Math.random() * words.length)];
+                container.appendChild(m); b.remove();
+                setTimeout(() => m.remove(), 1000);
+            };
+            container.appendChild(b);
+            setTimeout(() => { if(b.parentNode) b.remove(); }, 4000);
+        }
+        setInterval(createBalloon, 1500);
+
+        // --- БУСАД ЛОГИК ---
+        function calcLove() {
+            const name = document.getElementById('nameInput').value;
+            if(!name) return alert("Нэрээ бичээрэй!");
+            document.getElementById('loveRes').innerText = "Тооцоолж барахгүй их ♾️";
+            spawnHearts();
+        }
+
+        function getLoveMsg() {
+            const msgs = ["Өнөөдөр чи үнэхээр төгс харагдаж байна!", "Чи бол миний амьдралын нандин бэлэг 🎁", "Миний ганц хайр ❤️"];
+            document.getElementById('msgRes').innerText = msgs[Math.floor(Math.random()*msgs.length)];
+            spawnHearts();
+        }
+
+        function spin() {
+            const opts = ["Хэтэрхий хөөрхөн 😍", "Тэнгэрийн дагина 👼", "Миний гүнж 👑"];
+            document.getElementById('spinRes').innerText = opts[Math.floor(Math.random()*opts.length)];
+            spawnHearts();
+        }
+
+        function truth() {
+            document.getElementById('truthRes').innerText = "Үгүй ээ, чи үргэлж зөв! 😂❤️";
+        }
+
+        function openModal() { document.getElementById('secretModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('secretModal').style.display = 'none'; }
+
+        function spawnHearts() {
+            for(let i=0; i<15; i++) {
+                const h = document.createElement('div');
+                h.className = 'floating-heart'; h.innerHTML = "❤️";
+                h.style.left = Math.random()*100+'vw'; h.style.bottom='-5vh';
+                h.style.fontSize = (Math.random()*20+20)+'px';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 3000);
+            }
+        }
+    </script>
+</body>
+</html>
